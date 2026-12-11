@@ -4,837 +4,400 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080e1d">
+<meta name="theme-color" content="#070d20">
 <title>Rem AI 💙</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  background: #080e1d;
-  color: white;
+*{box-sizing:border-box}
+:root{--blue:#79b8ff;--line:#294b91;--text:#eaf3ff}
+body{
+ margin:0;min-height:100vh;font-family:Arial,sans-serif;color:var(--text);
+ background:radial-gradient(ellipse at 15% 15%,#142c5c 0,#080f25 42%,#050a18 100%)
 }
-
-header {
-  padding: 18px;
-  text-align: center;
-  background: #111c35;
-  border-bottom: 1px solid #26395d;
-  font-size: 23px;
-  font-weight: bold;
-  color: #9dcaff;
-  letter-spacing: 1px;
+header{
+ height:76px;display:flex;align-items:center;justify-content:center;gap:14px;
+ color:#d7eaff;font-size:clamp(21px,3vw,32px);font-weight:800;
+ letter-spacing:1px;text-shadow:0 0 15px #4d9cff;
+ border-bottom:1px solid #294b9166;background:#071127cc
 }
-
-.app {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  max-width: 1200px;
-  margin: auto;
-  padding: 20px;
-  min-height: calc(100vh - 65px);
+header span{color:#65aaff}
+.app{
+ width:min(1500px,100%);min-height:calc(100vh - 76px);margin:auto;
+ padding:22px;display:grid;grid-template-columns:minmax(300px,.82fr) minmax(380px,1.35fr);gap:20px
 }
-
-/* MAIN REM */
-.character {
-  background: radial-gradient(ellipse at center, #203c69, #111c35 75%);
-  border: 1px solid #26395d;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 500px;
-  overflow: hidden;
-  position: relative;
+.character,.chat{
+ position:relative;overflow:hidden;border:1px solid #3764b8;border-radius:22px;
+ background:linear-gradient(145deg,#10254b,#071127 72%);
+ box-shadow:0 0 22px #2676df20,inset 0 0 25px #4389ff0c
 }
-
-.character::after {
-  content: "Rem 💙";
-  position: absolute;
-  bottom: 15px;
-  color: #a9d3ff;
-  font-size: 18px;
-  text-shadow: 0 0 12px #79b8ff;
+.character{
+ min-height:650px;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse at 50% 38%,#254b85 0,#12264b 48%,#071127 100%)
 }
-
-.rem-stage {
-  width: 100%;
-  height: 100%;
-  min-height: 500px;
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.character:before{
+ content:"♡";position:absolute;left:8%;top:12%;font-size:52px;
+ color:#8bc6ff;text-shadow:0 0 18px #70adff;animation:heart 2.6s ease-in-out infinite
 }
-
-.rem-image {
-  width: 100%;
-  height: 100%;
-  min-height: 500px;
-  object-fit: contain;
-  animation: remFloat 4s ease-in-out infinite;
-  filter: drop-shadow(0 0 15px #79b8ff44);
+.character:after{
+ content:"Rem ♥";position:absolute;bottom:22px;left:28px;color:#c7e3ff;
+ font-size:24px;font-style:italic;text-shadow:0 0 15px #64aaff
 }
-
-@keyframes remFloat {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-12px) rotate(1deg); }
+.rem-stage{
+ width:100%;height:100%;min-height:600px;display:flex;
+ align-items:center;justify-content:center;position:relative;padding:12px
 }
-
-.character[data-mood="happy"] .rem-image {
-  animation: happyMove 1s ease-in-out infinite;
+.main-rem{
+ width:100%;height:100%;max-height:690px;object-fit:contain;
+ filter:drop-shadow(0 0 18px #78baff55);animation:mainFloat 4s ease-in-out infinite
 }
-
-@keyframes happyMove {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  50% { transform: translateY(-18px) rotate(2deg); }
+@keyframes mainFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.character[data-mood="happy"] .main-rem{animation:happy 1s ease-in-out infinite}
+.character[data-mood="jealous"] .main-rem{animation:jealous .35s ease-in-out infinite}
+.character[data-mood="sad"] .main-rem{animation:sad 2s ease-in-out infinite}
+.character[data-mood="shy"] .main-rem{animation:shy 1.1s ease-in-out infinite}
+@keyframes happy{50%{transform:translateY(-18px) rotate(2deg)}}
+@keyframes jealous{25%{transform:translateX(-5px) rotate(-1deg)}75%{transform:translateX(5px) rotate(1deg)}}
+@keyframes sad{50%{transform:translateY(8px)}}
+@keyframes shy{50%{transform:translateY(-8px) rotate(1deg)}}
+.mood-emoji{
+ position:absolute;right:22px;top:20px;font-size:34px;z-index:3;
+ filter:drop-shadow(0 0 8px #8bc6ff)
 }
-
-.character[data-mood="jealous"] .rem-image {
-  animation: jealousMove .5s ease-in-out infinite;
+.chat{
+ min-height:650px;padding:20px;display:flex;flex-direction:column;
+ background:linear-gradient(160deg,#0c1b39ed,#050d20f5)
 }
-
-@keyframes jealousMove {
-  0%, 100% { transform: translateX(0) rotate(0); }
-  25% { transform: translateX(-4px) rotate(-1deg); }
-  75% { transform: translateX(4px) rotate(1deg); }
+.chat-head{
+ display:flex;align-items:center;gap:13px;padding:2px 4px 17px;
+ border-bottom:1px solid #31538d
 }
-
-.character[data-mood="shy"] .rem-image {
-  animation: shyMove 1.3s ease-in-out infinite;
+.avatar{
+ width:58px;height:58px;border-radius:50%;border:2px solid #79b8ff;
+ object-fit:cover;background:#162b50
 }
-
-@keyframes shyMove {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  50% { transform: translateY(-8px) rotate(-2deg); }
+.chat-head h2{margin:0;color:#c9e4ff;font-size:23px}
+.online{margin-top:5px;color:#72e8b0;font-size:13px}
+.online i{
+ display:inline-block;width:8px;height:8px;border-radius:50%;
+ background:#5ee6a2;margin-right:6px;box-shadow:0 0 9px #5ee6a2
 }
-
-.character[data-mood="sad"] .rem-image {
-  animation: sadMove 2s ease-in-out infinite;
+.messages{
+ flex:1;min-height:330px;max-height:65vh;overflow-y:auto;
+ padding:14px 4px;scroll-behavior:smooth
 }
-
-@keyframes sadMove {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(8px); }
+.message{
+ width:fit-content;max-width:88%;padding:12px 16px;margin:10px 0;
+ border-radius:16px;line-height:1.5;white-space:pre-wrap;
+ overflow-wrap:anywhere;animation:appear .22s ease
 }
-
-/* Face overlays: approximate placement for the supplied full-body image */
-.face-effects {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.rem{
+ background:linear-gradient(135deg,#1c3769,#14294e);
+ border:1px solid #4268a5;border-bottom-left-radius:5px;margin-right:auto
 }
-
-.blush {
-  position: absolute;
-  top: 19%;
-  left: 50%;
-  width: 92px;
-  height: 27px;
-  transform: translateX(-50%);
-  opacity: 0;
-  transition: opacity .3s ease;
+.user{
+ background:linear-gradient(135deg,#3676ce,#24549a);
+ border-bottom-right-radius:5px;margin-left:auto;color:white
 }
-
-.blush::before,
-.blush::after {
-  content: "";
-  position: absolute;
-  width: 27px;
-  height: 13px;
-  border-radius: 50%;
-  background: #ff779e;
-  filter: blur(7px);
+.typing{display:none;color:#a9d3ff;font-size:13px;margin:2px 0 10px}
+.typing.active{display:block}
+form{display:flex;gap:9px;padding-top:12px;border-top:1px solid #294b9166}
+input{
+ flex:1;min-width:0;padding:15px 16px;border:1px solid #385f9b;
+ border-radius:14px;outline:none;background:#050d20;color:white;font-size:16px
 }
-
-.blush::before { left: 0; }
-.blush::after { right: 0; }
-
-.character[data-mood="shy"] .blush,
-.character[data-mood="happy"] .blush,
-.character[data-mood="jealous"] .blush {
-  opacity: .9;
-  animation: blushPulse 1.2s ease-in-out infinite;
+input:focus{border-color:#8ac5ff;box-shadow:0 0 12px #79b8ff33}
+button{
+ padding:0 24px;border:0;border-radius:14px;
+ background:linear-gradient(135deg,#9bd0ff,#5c9ff1);
+ color:#071326;font-weight:bold;font-size:15px;cursor:pointer
 }
+button:disabled{opacity:.55;cursor:not-allowed}
+#status{text-align:center;color:#a9d3ff;font-size:12px;margin-top:12px;min-height:16px}
 
-@keyframes blushPulse {
-  0%, 100% { opacity: .55; }
-  50% { opacity: 1; }
+/* Chibi Rem */
+.mini-rem{
+ position:fixed;right:24px;bottom:24px;width:150px;height:205px;
+ z-index:30;pointer-events:none;animation:miniFloat 2.6s ease-in-out infinite;
+ filter:drop-shadow(0 8px 16px #4b9dff55)
 }
+.mini-rem img{width:100%;height:100%;object-fit:contain}
+@keyframes miniFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-15px) rotate(2deg)}}
+.mini-rem[data-mood="happy"]{animation:miniHappy .65s ease-in-out infinite}
+@keyframes miniHappy{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-23px) rotate(4deg)}}
+.mini-rem[data-mood="jealous"]{animation:miniJealous .32s ease-in-out infinite}
+@keyframes miniJealous{25%{transform:translateX(-4px) rotate(-4deg)}75%{transform:translateX(4px) rotate(4deg)}}
+.mini-rem[data-mood="sad"]{animation:miniSad 2s ease-in-out infinite}
+@keyframes miniSad{50%{transform:translateY(7px)}}
+.mini-rem[data-mood="shy"]{animation:miniShy 1.1s ease-in-out infinite}
+@keyframes miniShy{50%{transform:translateY(-10px) rotate(4deg)}}
+.mini-mood{position:absolute;right:0;top:-12px;font-size:25px;z-index:2}
+.mini-rem.talking img{animation:miniTalk .22s ease-in-out infinite alternate}
+@keyframes miniTalk{from{transform:scaleY(1)}to{transform:scaleY(.97)}}
+@keyframes heart{50%{transform:scale(1.13);opacity:.7}}
 
-.mouth {
-  position: absolute;
-  top: 21.5%;
-  left: 50%;
-  width: 7px;
-  height: 3px;
-  border-radius: 50%;
-  background: #6e263f;
-  transform: translateX(-50%);
-  opacity: .8;
+@media(max-width:800px){
+ header{height:64px}
+ .app{grid-template-columns:1fr;padding:12px;min-height:calc(100vh - 64px)}
+ .character{min-height:360px;max-height:430px}
+ .rem-stage{min-height:350px}
+ .main-rem{max-height:410px}
+ .chat{min-height:540px}
+ .messages{max-height:55vh}
+ .mini-rem{width:92px;height:128px;right:8px;bottom:12px}
+ .character:after{font-size:18px}
 }
-
-.character[data-speaking="true"] .mouth {
-  animation: mouthTalk .19s infinite alternate;
-}
-
-@keyframes mouthTalk {
-  from { height: 2px; width: 6px; }
-  to { height: 12px; width: 9px; }
-}
-
-.mood-emoji {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  font-size: 35px;
-  z-index: 3;
-  animation: emojiPop .4s ease;
-}
-
-@keyframes emojiPop {
-  from { opacity: 0; transform: scale(.4); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-/* CHAT */
-.chat {
-  background: #111c35;
-  border: 1px solid #26395d;
-  border-radius: 20px;
-  display: flex;
-  flex-direction: column;
-  min-height: 500px;
-  padding: 18px;
-  position: relative;
-}
-
-.chat h2 {
-  color: #9dcaff;
-  margin-top: 0;
-}
-
-.online {
-  font-size: 12px;
-  color: #8ce8bb;
-  margin-top: -12px;
-  margin-bottom: 12px;
-}
-
-.online span {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  background: #62e6a2;
-  border-radius: 50%;
-  margin-right: 5px;
-  box-shadow: 0 0 8px #62e6a2;
-}
-
-.messages {
-  flex: 1;
-  overflow-y: auto;
-  min-height: 300px;
-  max-height: 65vh;
-  padding: 8px 0;
-  scroll-behavior: smooth;
-}
-
-.message {
-  padding: 12px 15px;
-  border-radius: 14px;
-  margin: 10px 0;
-  max-width: 90%;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  animation: appear .25s ease;
-}
-
-@keyframes appear {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.rem {
-  background: #20365c;
-  margin-right: auto;
-  border-bottom-left-radius: 4px;
-}
-
-.user {
-  background: #315b91;
-  margin-left: auto;
-  border-bottom-right-radius: 4px;
-}
-
-.typing {
-  color: #a9d3ff;
-  font-size: 13px;
-  margin: 5px 0 10px;
-  display: none;
-}
-
-.typing.active { display: block; }
-
-form {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-input {
-  flex: 1;
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid #38547e;
-  border-radius: 12px;
-  outline: none;
-  background: #080e1d;
-  color: white;
-  font-size: 16px;
-}
-
-input:focus {
-  border-color: #79b8ff;
-  box-shadow: 0 0 8px #79b8ff44;
-}
-
-button {
-  padding: 0 20px;
-  border: none;
-  border-radius: 12px;
-  background: #79b8ff;
-  color: #071326;
-  font-weight: bold;
-  cursor: pointer;
-  font-size: 15px;
-}
-
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-#status {
-  color: #9dcaff;
-  font-size: 12px;
-  margin-top: 10px;
-  min-height: 16px;
-}
-
-/* SMALL FLOATING REM */
-.mini-rem {
-  position: fixed;
-  right: 22px;
-  bottom: 95px;
-  width: 105px;
-  height: 145px;
-  z-index: 20;
-  pointer-events: none;
-  animation: miniFloat 2.4s ease-in-out infinite;
-  filter: drop-shadow(0 5px 12px #79b8ff66);
-}
-
-.mini-rem .rem-stage {
-  min-height: 0;
-  height: 100%;
-}
-
-.mini-rem .rem-image {
-  min-height: 0;
-  height: 100%;
-  width: 100%;
-}
-
-@keyframes miniFloat {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-22px) rotate(3deg); }
-}
-
-.mini-rem[data-mood="happy"] {
-  animation: miniHappy .7s ease-in-out infinite;
-}
-
-@keyframes miniHappy {
-  0%, 100% { transform: translateY(0) rotate(-5deg); }
-  50% { transform: translateY(-28px) rotate(5deg); }
-}
-
-.mini-rem[data-mood="jealous"] {
-  animation: miniJealous .4s ease-in-out infinite;
-}
-
-@keyframes miniJealous {
-  0%, 100% { transform: translateX(0) rotate(0); }
-  25% { transform: translateX(-5px) rotate(-5deg); }
-  75% { transform: translateX(5px) rotate(5deg); }
-}
-
-.mini-rem[data-mood="shy"] {
-  animation: miniShy 1.2s ease-in-out infinite;
-}
-
-@keyframes miniShy {
-  0%, 100% { transform: translateY(0) rotate(-5deg); }
-  50% { transform: translateY(-12px) rotate(5deg); }
-}
-
-.mini-rem[data-mood="sad"] {
-  animation: miniSad 2s ease-in-out infinite;
-}
-
-@keyframes miniSad {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(8px); }
-}
-
-.mini-rem .blush {
-  width: 45px;
-  height: 18px;
-  top: 19%;
-}
-
-.mini-rem .blush::before,
-.mini-rem .blush::after {
-  width: 13px;
-  height: 8px;
-  filter: blur(4px);
-}
-
-.mini-rem .mouth {
-  top: 21.5%;
-  width: 4px;
-  height: 2px;
-}
-
-.mini-rem[data-speaking="true"] .mouth {
-  animation: mouthTalk .19s infinite alternate;
-}
-
-.mini-mood {
-  position: absolute;
-  top: -12px;
-  right: -5px;
-  font-size: 24px;
-  z-index: 2;
-}
-
-@media(max-width: 700px) {
-  .app {
-    grid-template-columns: 1fr;
-    padding: 12px;
-  }
-
-  .character {
-    min-height: 300px;
-    max-height: 380px;
-  }
-
-  .rem-stage,
-  .character .rem-image {
-    min-height: 300px;
-    max-height: 380px;
-  }
-
-  .chat { min-height: 450px; }
-  .messages { max-height: 55vh; }
-
-  .mini-rem {
-    width: 72px;
-    height: 105px;
-    right: 8px;
-    bottom: 100px;
-  }
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;scroll-behavior:auto!important}
 }
 </style>
 </head>
 
 <body>
-
-<header>💙 Rem AI Girlfriend</header>
+<header><span>♥</span> Rem AI Girlfriend <span>♥</span></header>
 
 <main class="app">
+<section class="character" id="mainCharacter" data-mood="neutral">
+ <div class="mood-emoji" id="mainMood"></div>
+ <div class="rem-stage">
+  <img class="main-rem"
+   src="https://www.pngitem.com/pimgs/m/232-2324427_rem-re-zero-full-body-hd-png-download.png"
+   alt="Rem anime character"
+   onerror="this.style.display='none';document.getElementById('mainImageError').style.display='block'">
+  <div id="mainImageError" style="display:none;text-align:center;color:#bcdcff;padding:25px">
+   Rem ki main image load nahi hui. Image URL replace karni hogi.
+  </div>
+ </div>
+</section>
 
-  <section class="character" id="mainCharacter"
-    data-mood="neutral" data-speaking="false">
+<section class="chat">
+ <div class="chat-head">
+  <img class="avatar" src="mini-rem.png" alt="Rem">
+  <div><h2>💙 Rem</h2><div class="online"><i></i>Rem is online</div></div>
+ </div>
 
-    <div class="mood-emoji" id="mainMood"></div>
+ <div class="messages" id="messages">
+  <div class="message rem">Konnichiwa, Yash-kun! Aaj kaise ho? 💙</div>
+ </div>
 
-    <div class="rem-stage">
-      <img
-        class="rem-image"
-        src="https://www.pngitem.com/pimgs/m/232-2324427_rem-re-zero-full-body-hd-png-download.png"
-        alt="Rem anime character"
-      >
+ <div class="typing" id="typing">Rem typing kar rahi hai... 💬</div>
 
-      <div class="face-effects">
-        <div class="blush"></div>
-        <div class="mouth"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="chat">
-    <h2>💙 Rem</h2>
-
-    <div class="online">
-      <span></span> Rem is online
-    </div>
-
-    <div class="messages" id="messages">
-      <div class="message rem">
-        Konnichiwa, Yash-kun! Aaj kaise ho? 💙
-      </div>
-    </div>
-
-    <div class="typing" id="typing">
-      Rem typing kar rahi hai... 💬
-    </div>
-
-    <form id="chatForm">
-      <input
-        id="messageInput"
-        type="text"
-        placeholder="Rem se kuch bolo..."
-        autocomplete="off"
-        maxlength="2000"
-        required
-      >
-      <button id="sendButton" type="submit">Send</button>
-    </form>
-
-    <div id="status">Rem tumhari baat sun rahi hai 💙</div>
-  </section>
-
+ <form id="chatForm">
+  <input id="messageInput" type="text" placeholder="Rem se kuch bolo..."
+   autocomplete="off" maxlength="2000" required>
+  <button id="sendButton" type="submit">Send</button>
+ </form>
+ <div id="status">💙 Rem tumhari baat sun rahi hai 💙</div>
+</section>
 </main>
 
-<!-- FLOATING MINI REM -->
-<div class="mini-rem" id="miniRem"
-  data-mood="neutral" data-speaking="false">
-
-  <span class="mini-mood" id="miniMood"></span>
-
-  <div class="rem-stage">
-    <img
-      class="rem-image"
-      src="https://www.pngitem.com/pimgs/m/232-2324427_rem-re-zero-full-body-hd-png-download.png"
-      alt="Mini Rem"
-    >
-
-    <div class="face-effects">
-      <div class="blush"></div>
-      <div class="mouth"></div>
-    </div>
-  </div>
+<div class="mini-rem" id="miniRem" data-mood="neutral">
+ <span class="mini-mood" id="miniMood"></span>
+ <img src="mini-rem.png" alt="Chibi Rem">
 </div>
 
 <script>
-const form = document.getElementById("chatForm");
-const input = document.getElementById("messageInput");
-const messages = document.getElementById("messages");
-const statusText = document.getElementById("status");
-const sendButton = document.getElementById("sendButton");
-const typing = document.getElementById("typing");
+const form=document.getElementById('chatForm');
+const input=document.getElementById('messageInput');
+const messages=document.getElementById('messages');
+const statusText=document.getElementById('status');
+const sendButton=document.getElementById('sendButton');
+const typing=document.getElementById('typing');
+const mainCharacter=document.getElementById('mainCharacter');
+const miniRem=document.getElementById('miniRem');
+const mainMood=document.getElementById('mainMood');
+const miniMood=document.getElementById('miniMood');
 
-const mainCharacter = document.getElementById("mainCharacter");
-const miniRem = document.getElementById("miniRem");
-const mainMood = document.getElementById("mainMood");
-const miniMood = document.getElementById("miniMood");
-
-const historyMessages = [
-  {
-    role: "assistant",
-    content: "Konnichiwa, Yash-kun! Aaj kaise ho? 💙"
-  }
+const historyMessages=[
+ {role:'assistant',content:'Konnichiwa, Yash-kun! Aaj kaise ho? 💙'}
 ];
 
-let busy = false;
-let autoTimer = null;
-let autoMessageCount = 0;
-let lastActivity = Date.now();
+let busy=false,autoTimer=null,autoMessageCount=0;
+const MAX_AUTO_MESSAGES=3;
 
-const MAX_AUTO_MESSAGES = 3;
+/* Rem ke expressions */
+function setRemMood(text){
+ const value=String(text).toLowerCase();
+ let mood='neutral',emoji='';
 
-function setSpeaking(active) {
-  const state = active ? "true" : "false";
-  mainCharacter.dataset.speaking = state;
-  miniRem.dataset.speaking = state;
+ if(/jealous|jealousy|another girl|dusri ladki|doosri ladki|like karti|propose|girlfriend|boyfriend|pasand karti|pasand karta|meri dost|female friend|kisi aur/.test(value)){
+  mood='jealous';emoji='😤';
+ }else if(/sad|cry|crying|rona|ro raha|dukhi|heartbreak|bura laga|udaas|miss you/.test(value)){
+  mood='sad';emoji='🥺';
+ }else if(/shy|blush|sharma|kiss|pyaar|love you|cutie|beautiful|sweetheart/.test(value)){
+  mood='shy';emoji='😳';
+ }else if(/haha|hehe|happy|khush|yay|love|cute|accha|achha|good morning|good night/.test(value)){
+  mood='happy';emoji='🥰';
+ }
+
+ mainCharacter.dataset.mood=mood;
+ miniRem.dataset.mood=mood;
+ mainMood.textContent=emoji;
+ miniMood.textContent=emoji;
+
+ clearTimeout(window.remMoodTimer);
+ window.remMoodTimer=setTimeout(()=>{
+  mainCharacter.dataset.mood='neutral';
+  miniRem.dataset.mood='neutral';
+  mainMood.textContent='';
+  miniMood.textContent='';
+ },6000);
 }
 
-function setRemMood(text) {
-  const value = text.toLowerCase();
+function addMessage(text,sender){
+ const bubble=document.createElement('div');
+ bubble.className='message '+sender;
+ bubble.textContent=text;
+ messages.appendChild(bubble);
+ messages.scrollTop=messages.scrollHeight;
+ return bubble;
+}
 
-  let mood = "neutral";
-  let emoji = "";
+function showTyping(show){
+ typing.classList.toggle('active',show);
+ messages.scrollTop=messages.scrollHeight;
+}
 
-  if (
-    /jealous|jealousy|another girl|dusri ladki|doosri ladki|like karti|propose|girlfriend|boyfriend|pasand karti|pasand karta|meri dost|female friend|kisi aur/.test(value)
-  ) {
-    mood = "jealous";
-    emoji = "😤";
-  } else if (
-    /sad|cry|crying|rona|ro raha|dukhi|heartbreak|bura laga|udaas|miss you/.test(value)
-  ) {
-    mood = "sad";
-    emoji = "🥺";
-  } else if (
-    /shy|blush|sharma|sharma rahi|kiss|pyaar|love you|cutie|beautiful|sweetheart/.test(value)
-  ) {
-    mood = "shy";
-    emoji = "😳";
-  } else if (
-    /haha|hehe|hahaha|happy|khush|yay|love|cute|accha|achha|good morning|good night/.test(value)
-  ) {
-    mood = "happy";
-    emoji = "🥰";
+async function typeMessage(text){
+ const bubble=addMessage('','rem');
+ miniRem.classList.add('talking');
+
+ try{
+  for(let i=0;i<text.length;i++){
+   bubble.textContent+=text[i];
+   messages.scrollTop=messages.scrollHeight;
+   let delay=text[i]===' '?22:15;
+   if('.!?'.includes(text[i]))delay=180;
+   await new Promise(resolve=>setTimeout(resolve,delay));
   }
-
-  mainCharacter.dataset.mood = mood;
-  miniRem.dataset.mood = mood;
-
-  mainMood.textContent = emoji;
-  miniMood.textContent = emoji;
-
-  clearTimeout(window.remMoodTimer);
-
-  window.remMoodTimer = setTimeout(() => {
-    mainCharacter.dataset.mood = "neutral";
-    miniRem.dataset.mood = "neutral";
-    mainMood.textContent = "";
-    miniMood.textContent = "";
-  }, 6000);
+ }finally{
+  miniRem.classList.remove('talking');
+ }
 }
 
-function addMessage(text, sender) {
-  const bubble = document.createElement("div");
-  bubble.className = "message " + sender;
-  bubble.textContent = text;
-
-  messages.appendChild(bubble);
-  messages.scrollTop = messages.scrollHeight;
-
-  return bubble;
-}
-
-function showTyping(show) {
-  typing.classList.toggle("active", show);
-  messages.scrollTop = messages.scrollHeight;
-}
-
-async function typeMessage(text) {
-  const bubble = addMessage("", "rem");
-
-  setSpeaking(true);
-
-  try {
-    for (let i = 0; i < text.length; i++) {
-      bubble.textContent += text[i];
-      messages.scrollTop = messages.scrollHeight;
-
-      let delay = text[i] === " " ? 22 : 15;
-
-      if (".!?".includes(text[i])) {
-        delay = 180;
-      }
-
-      await new Promise(resolve => setTimeout(resolve, delay));
-    }
-  } finally {
-    setSpeaking(false);
+/* Cloudflare Worker API */
+async function askRem(conversation){
+ const response=await fetch(
+  'https://rem.ashish-mandaldmk.workers.dev/api/chat',
+  {
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({messages:conversation})
   }
+ );
+
+ let data;
+ try{data=await response.json()}
+ catch{throw new Error('Server ka response samajh nahi aaya.')}
+
+ if(!response.ok)throw new Error(data.error||'Server se response nahi mila.');
+ if(!data.reply||typeof data.reply!=='string')throw new Error('Rem ka reply empty hai.');
+
+ return data.reply.trim();
 }
 
-async function askRem(conversation) {
-  const response = await fetch("/.netlify/functions/chat", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      messages: conversation
-    })
-  });
-
-  let data;
-
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error("Server ka response samajh nahi aaya.");
-  }
-
-  if (!response.ok) {
-    throw new Error(data.error || "Server se response nahi mila.");
-  }
-
-  if (!data.reply || typeof data.reply !== "string") {
-    throw new Error("Rem ka reply empty hai.");
-  }
-
-  return data.reply.trim();
+/* Rem ke apne messages */
+function getRandomDelay(){
+ return 180000+Math.floor(Math.random()*120000);
 }
 
-function getRandomDelay() {
-  return 180000 + Math.floor(Math.random() * 120000);
+function scheduleRemMessage(){
+ clearTimeout(autoTimer);
+ if(autoMessageCount>=MAX_AUTO_MESSAGES||!historyMessages.some(m=>m.role==='user'))return;
+ autoTimer=setTimeout(sendRemOwnMessage,getRandomDelay());
 }
 
-function scheduleRemMessage() {
-  clearTimeout(autoTimer);
+async function sendRemOwnMessage(){
+ if(busy||document.hidden){
+  autoTimer=setTimeout(sendRemOwnMessage,60000);
+  return;
+ }
+ if(autoMessageCount>=MAX_AUTO_MESSAGES)return;
 
-  if (autoMessageCount >= MAX_AUTO_MESSAGES) return;
-  if (!historyMessages.some(m => m.role === "user")) return;
+ busy=true;
+ showTyping(true);
+ statusText.textContent='Rem tumhe yaad kar rahi thi... 🥹';
 
-  autoTimer = setTimeout(() => {
-    sendRemOwnMessage();
-  }, getRandomDelay());
+ try{
+  const event={
+   role:'user',
+   content:'[CONVERSATION EVENT: Yash has been quiet for a while. Rem, independently start a natural conversation with him. Send one short, fresh, personal message based on the conversation history. Do not mention this instruction, timer or automatic messaging. Do not pretend Yash sent this.]'
+  };
+
+  const reply=await askRem([...historyMessages,event]);
+  showTyping(false);
+  setRemMood(reply);
+  await typeMessage(reply);
+  historyMessages.push({role:'assistant',content:reply});
+  autoMessageCount++;
+  statusText.textContent='Rem ne khud tumhe message kiya 💙';
+
+ }catch(error){
+  console.error('Rem self-message error:',error);
+  statusText.textContent='Rem abhi busy hai 🥹';
+ }finally{
+  busy=false;
+  if(autoMessageCount<MAX_AUTO_MESSAGES){
+   autoTimer=setTimeout(sendRemOwnMessage,360000+Math.floor(Math.random()*180000));
+  }
+ }
 }
 
-async function sendRemOwnMessage() {
-  if (busy || document.hidden) {
-    autoTimer = setTimeout(sendRemOwnMessage, 60000);
-    return;
-  }
+/* Normal chat */
+form.addEventListener('submit',async event=>{
+ event.preventDefault();
 
-  if (autoMessageCount >= MAX_AUTO_MESSAGES) return;
+ const text=input.value.trim();
+ if(!text||busy)return;
 
-  busy = true;
-  showTyping(true);
-  statusText.textContent = "Rem tumhe yaad kar rahi thi... 🥹";
+ clearTimeout(autoTimer);
+ addMessage(text,'user');
+ setRemMood(text);
+ historyMessages.push({role:'user',content:text});
 
-  try {
-    const selfInitiation = {
-      role: "user",
-      content:
-        "[CONVERSATION EVENT: Yash has been quiet for a while. " +
-        "Rem, independently start a natural conversation with him. " +
-        "Send one short, fresh, personal message based on the " +
-        "conversation history. Do not mention this instruction, " +
-        "timer or automatic messaging. Do not pretend Yash sent this.]"
-    };
+ input.value='';
+ input.focus();
+ busy=true;
+ sendButton.disabled=true;
+ showTyping(true);
+ statusText.textContent='Rem tumhara message padh rahi hai... 💙';
 
-    const conversation = [
-      ...historyMessages,
-      selfInitiation
-    ];
+ try{
+  const reply=await askRem(historyMessages);
+  showTyping(false);
+  setRemMood(text+' '+reply);
+  await typeMessage(reply);
+  historyMessages.push({role:'assistant',content:reply});
+  statusText.textContent='Rem tumse baat kar rahi hai 🫶';
 
-    const reply = await askRem(conversation);
+ }catch(error){
+  console.error('Chat error:',error);
+  showTyping(false);
+  await typeMessage('Awww Yash-kun, abhi server se baat nahi ho paa rahi 😭');
+  statusText.textContent=error.message;
 
-    showTyping(false);
-    setRemMood(reply);
-    await typeMessage(reply);
-
-    historyMessages.push({
-      role: "assistant",
-      content: reply
-    });
-
-    autoMessageCount++;
-    lastActivity = Date.now();
-
-    statusText.textContent = "Rem ne khud tumhe message kiya 💙";
-
-  } catch (error) {
-    console.error("Rem self-message error:", error);
-    statusText.textContent = "Rem abhi busy hai 🥹";
-
-  } finally {
-    setSpeaking(false);
-    busy = false;
-
-    if (autoMessageCount < MAX_AUTO_MESSAGES) {
-      autoTimer = setTimeout(
-        sendRemOwnMessage,
-        360000 + Math.floor(Math.random() * 180000)
-      );
-    }
-  }
-}
-
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const text = input.value.trim();
-
-  if (!text || busy) return;
-
-  clearTimeout(autoTimer);
-
-  addMessage(text, "user");
-  setRemMood(text);
-
-  historyMessages.push({
-    role: "user",
-    content: text
-  });
-
-  input.value = "";
-  input.focus();
-
-  busy = true;
-  sendButton.disabled = true;
-  showTyping(true);
-
-  lastActivity = Date.now();
-  statusText.textContent = "Rem tumhara message padh rahi hai... 💙";
-
-  try {
-    const reply = await askRem(historyMessages);
-
-    showTyping(false);
-    setRemMood(text + " " + reply);
-
-    await typeMessage(reply);
-
-    historyMessages.push({
-      role: "assistant",
-      content: reply
-    });
-
-    statusText.textContent = "Rem tumse baat kar rahi hai 🫶";
-
-  } catch (error) {
-    console.error("Chat error:", error);
-
-    showTyping(false);
-
-    await typeMessage(
-      "Awww Yash-kun, abhi server se baat nahi ho paa rahi 😭"
-    );
-
-    statusText.textContent = error.message;
-
-  } finally {
-    setSpeaking(false);
-    busy = false;
-    sendButton.disabled = false;
-    scheduleRemMessage();
-  }
+ }finally{
+  busy=false;
+  sendButton.disabled=false;
+  scheduleRemMessage();
+ }
 });
 
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && historyMessages.some(m => m.role === "user")) {
-    scheduleRemMessage();
-  }
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&historyMessages.some(m=>m.role==='user')){
+  scheduleRemMessage();
+ }
 });
 
-input.addEventListener("input", () => {
-  if (input.value.trim()) {
-    clearTimeout(autoTimer);
-  }
+input.addEventListener('input',()=>{
+ if(input.value.trim())clearTimeout(autoTimer);
 });
 
-input.addEventListener("blur", () => {
-  if (!busy && historyMessages.some(m => m.role === "user")) {
-    scheduleRemMessage();
-  }
+input.addEventListener('blur',()=>{
+ if(!busy&&historyMessages.some(m=>m.role==='user')){
+  scheduleRemMessage();
+ }
 });
 </script>
-
 </body>
 </html>

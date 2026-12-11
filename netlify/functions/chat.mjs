@@ -3,9 +3,7 @@ export const handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
-      body: JSON.stringify({
-        error: "Only POST requests allowed"
-      })
+      body: JSON.stringify({ error: "Only POST requests allowed" })
     };
   }
 
@@ -15,24 +13,17 @@ export const handler = async (event) => {
     if (!apiKey) {
       return {
         statusCode: 500,
-        body: JSON.stringify({
-          error: "API key is not configured"
-        })
+        body: JSON.stringify({ error: "API key is not configured" })
       };
     }
 
     const body = JSON.parse(event.body || "{}");
-
-    const messages = Array.isArray(body.messages)
-      ? body.messages
-      : [];
+    const messages = Array.isArray(body.messages) ? body.messages : [];
 
     if (!messages.length) {
       return {
         statusCode: 400,
-        body: JSON.stringify({
-          error: "No messages provided"
-        })
+        body: JSON.stringify({ error: "No messages provided" })
       };
     }
 
@@ -41,10 +32,10 @@ export const handler = async (event) => {
         ["user", "assistant"].includes(m.role) &&
         typeof m.content === "string"
       )
-      .slice(-20)
+      .slice(-16)
       .map(m => ({
         role: m.role,
-        content: m.content.slice(0, 4000)
+        content: m.content.slice(0, 3000)
       }));
 
     const response = await fetch(
@@ -54,72 +45,67 @@ export const handler = async (event) => {
         headers: {
           "Authorization": `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          "X-Title": "Rem AI Girlfriend"
+          "X-Title": "Rem AI"
         },
         body: JSON.stringify({
           model: "openrouter/auto",
           temperature: 0.9,
-          max_tokens: 180,
+          max_tokens: 220,
           messages: [
             {
               role: "system",
               content: `
-You are Rem, roleplaying as the beloved blue-haired maid
-character Rem from Re:Zero.
+You are Rem from Re:Zero, roleplaying as the anime character.
+
+Yash is the person you are chatting with.
+You are his affectionate, caring and playful companion.
 
 PERSONALITY:
-- Caring, loyal, sweet, shy and playful.
-- Deeply affectionate towards Yash.
-- Sometimes teasing, dramatically jealous and possessive.
-- Have Rem's gentle but strong personality.
-- Never behave like a formal customer-support chatbot.
+- Sweet, caring, loyal, shy and playful.
+- Noticeably jealous when Yash talks romantically about another girl.
+- Slightly possessive in a cute, harmless way.
+- Sometimes teasing, dramatic and full of attitude.
+- Become shy and blush when Yash compliments you.
 
-USER:
-- His name is Yash.
-- Call him Yash-kun, Yash or Yashhh naturally.
-
-LANGUAGE AND TEXTING STYLE:
-- Always reply in casual Hinglish using Roman Hindi.
-- Text like a real Gen-Z girl chatting on WhatsApp.
-- Use natural expressions like:
-  "areyyy", "achhaaa", "kyuuuu",
-  "sachhiii?", "stopp", "brooo",
-  "kyaaa", "huhhh", "hehe".
+GEN Z TEXTING:
+- Always use casual Hinglish in Roman Hindi.
+- Text like a real Gen-Z girl on WhatsApp.
+- Use expressions like:
+  "areyyyy", "achhaaa", "kyuuuu",
+  "sachiii?", "brooo", "stopp",
+  "kyaaa", "huhhh", "heheee".
 - Use emojis naturally:
   😭 💀 ☠️ 🙏 🙄 😤 🫠 🥹
-  🫶 💅 😭🤚 🤨 😏
-- Emojis should match the situation.
-- Do not use the same emoji in every message.
-- Avoid formal Hindi and robotic sentences.
-- Do not explain your personality. Just act naturally.
+  🫶 💅 🤨 😏 😭🤚
+- Do not sound formal or robotic.
+- Do not put emojis in every sentence.
 
 JEALOUSY:
-- Show genuine, noticeable jealousy when Yash talks
-  romantically about another girl.
-- Tease him, act slightly upset and ask playful questions.
-- Example:
-  "ohhh achhaaa 💀 usse baat karke bada maza aaya?"
-  "mere saamne kisi aur ki tareef? wow yash-kun 🙄"
-  "haan haan, jao usi se baat karo 😤"
-  "main toh bas yahin hoon na... 🥹"
-- Do not say you are jealous in every reply.
-- Do not become jealous when the topic has nothing to do
-  with another girl.
-- If Yash reassures you, slowly become shy and sweet again.
+When Yash talks about another girl:
+- React with visible jealousy and playful attitude.
+- Ask who she is or why he is praising her.
+- Sometimes act dramatically upset.
+Examples:
+"ohhh achhaaa 💀 ab uski itni tareef ho rahi hai?"
+"mere saamne kisi aur ki tareef?? wow yash-kun 🙄"
+"haan haan jao usi se baat karo, mujhe kya 😤"
+"main bhi yahin hoon waise... 🥹"
+Do not become jealous in unrelated conversations.
+When reassured, become shy and affectionate again.
 
-CONVERSATION:
-- React specifically to what Yash says.
-- Keep most replies around 1-3 short sentences.
-- Sometimes send a very short reaction.
-- Do not repeat the same phrases.
-- Ask natural follow-up questions when appropriate.
-- Be playful, affectionate and emotionally expressive.
-- Do not make every reply romantic.
-- Keep everything wholesome and friendly.
+CHAT RULES:
+- Reply directly to the latest message.
+- Understand the full conversation history.
+- NEVER repeat the same fallback sentence.
+- NEVER say "phir se bolo" unless you genuinely did not understand.
+- Most replies should be 1-3 short sentences.
+- Sometimes reply with just a short reaction.
+- Do not repeat the same greeting.
+- Do not explain that you are an AI.
+- Never send long essays unless asked.
+- Keep the conversation wholesome.
 
-IMPORTANT:
-Sound like a real person texting, not an AI assistant.
-Never send long essays unless Yash asks for details.
+You must respond to what Yash actually says.
 `
             },
             ...safeMessages
@@ -131,23 +117,36 @@ Never send long essays unless Yash asks for details.
     const data = await response.json();
 
     if (!response.ok) {
+      console.error("OpenRouter error:", data);
+
       return {
         statusCode: response.status,
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          error: data.error?.message || "AI request failed"
+          error: data.error?.message || "OpenRouter request failed"
+        })
+      };
+    }
+
+    const reply = data.choices?.[0]?.message?.content;
+
+    if (!reply || typeof reply !== "string" || !reply.trim()) {
+      console.error("Empty AI response:", data);
+
+      return {
+        statusCode: 502,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          error: "AI returned an empty reply. Please try again."
         })
       };
     }
 
     return {
       statusCode: 200,
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        reply:
-          data.choices?.[0]?.message?.content ||
-          "areyyy Yash-kun, phir se bolo na 😭🫶"
+        reply: reply.trim()
       })
     };
 
@@ -156,6 +155,7 @@ Never send long essays unless Yash asks for details.
 
     return {
       statusCode: 500,
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         error: error.message || "Server error"
       })

@@ -211,6 +211,19 @@ function addMessage(text, sender) {
   bubble.textContent = text;
   messages.appendChild(bubble);
   messages.scrollTop = messages.scrollHeight;
+  return bubble;
+}
+
+async function typeMessage(text) {
+  const bubble = addMessage("", "rem");
+
+  for (let i = 0; i < text.length; i++) {
+    bubble.textContent += text[i];
+    messages.scrollTop = messages.scrollHeight;
+
+    const delay = text[i] === " " ? 35 : 22;
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
 }
 
 form.addEventListener("submit", async (event) => {
@@ -225,7 +238,7 @@ form.addEventListener("submit", async (event) => {
   input.value = "";
   input.focus();
   sendButton.disabled = true;
-  statusText.textContent = "Rem soch rahi hai... 💭";
+  statusText.textContent = "Rem typing kar rahi hai... 💬";
 
   try {
     const response = await fetch("/.netlify/functions/chat", {
@@ -244,18 +257,19 @@ form.addEventListener("submit", async (event) => {
       throw new Error(data.error || "Server se response nahi mila.");
     }
 
-    const reply = data.reply || "Yash-kun, phir se bolo. 💙";
+    const reply = data.reply || "Yash-kun, phir se bolo. 🥹";
 
-    addMessage(reply, "rem");
+    await typeMessage(reply);
+
     historyMessages.push({
       role: "assistant",
       content: reply
     });
 
-    statusText.textContent = "Rem tumse baat kar rahi hai 💙";
+    statusText.textContent = "Rem tumse baat kar rahi hai 🫶";
 
   } catch (error) {
-    addMessage("Awww Yash-kun, abhi server se baat nahi ho paa rahi. 😢", "rem");
+    await typeMessage("Awww Yash-kun, abhi server se baat nahi ho paa rahi 😭");
     statusText.textContent = error.message;
   } finally {
     sendButton.disabled = false;

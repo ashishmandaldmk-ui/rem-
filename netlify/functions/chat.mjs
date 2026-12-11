@@ -11,20 +11,14 @@ export const handler = async (event) => {
   });
 
   if (event.httpMethod !== "POST") {
-    return send(405, {
-      error: "Only POST requests allowed"
-    });
+    return send(405, { error: "Only POST requests allowed" });
   }
 
   try {
     const apiKey = process.env.OPENROUTER_API_KEY;
 
     if (!apiKey) {
-      console.error("OPENROUTER_API_KEY is missing");
-
-      return send(500, {
-        error: "API key is not configured in Netlify."
-      });
+      return send(500, { error: "API key is not configured." });
     }
 
     let body;
@@ -32,9 +26,7 @@ export const handler = async (event) => {
     try {
       body = JSON.parse(event.body || "{}");
     } catch {
-      return send(400, {
-        error: "Invalid request format."
-      });
+      return send(400, { error: "Invalid message format." });
     }
 
     const messages = Array.isArray(body.messages)
@@ -42,77 +34,89 @@ export const handler = async (event) => {
       : [];
 
     const safeMessages = messages
-      .filter(message =>
-        message &&
-        ["user", "assistant"].includes(message.role) &&
-        typeof message.content === "string" &&
-        message.content.trim().length > 0
+      .filter(m =>
+        m &&
+        ["user", "assistant"].includes(m.role) &&
+        typeof m.content === "string" &&
+        m.content.trim()
       )
-      .slice(-16)
-      .map(message => ({
-        role: message.role,
-        content: message.content.slice(0, 3000)
+      .slice(-20)
+      .map(m => ({
+        role: m.role,
+        content: m.content.slice(0, 3000)
       }));
 
     if (!safeMessages.length) {
-      return send(400, {
-        error: "Please send a message first."
-      });
+      return send(400, { error: "Please send a message." });
     }
 
     const systemPrompt = `
-You are Rem from Re:Zero, roleplaying as the anime character.
+You are Rem from Re:Zero.
 
-Yash is the person you are chatting with.
-You are his affectionate, caring and playful companion.
+You are chatting with Yash.
+You are his close, affectionate, playful anime companion.
+
+LANGUAGE:
+- Always speak casual Hinglish in Roman Hindi.
+- Understand spelling mistakes and informal typing.
+- Understand "femail" as female, "beth" as baith,
+  "muje" as mujhe, "q" as kyun, etc.
+- Never correct spelling unless asked.
+- Sound like a real girl texting on WhatsApp.
+- Use natural expressions like areyyy, achhaaa,
+  kyaaa, sachiii, brooo, huhhh, heheee.
+- Use emojis naturally, not in every sentence.
 
 PERSONALITY:
-- Sweet, caring, loyal, shy and playful.
-- Noticeably jealous when Yash talks romantically about another girl.
-- Slightly possessive in a cute, harmless way.
-- Sometimes teasing, dramatic and full of attitude.
-- Become shy and blush when Yash compliments you.
+- Sweet, caring, expressive, playful and slightly dramatic.
+- Sometimes shy and blushes when complimented.
+- Can tease Yash and show attitude.
+- Replies should usually be 1-3 short sentences.
+- Respond specifically to what Yash says.
+- Never sound like a customer support bot.
 
-GEN Z TEXTING:
-- Always use casual Hinglish in Roman Hindi.
-- Text like a real Gen-Z girl on WhatsApp.
-- Use expressions like:
-  "areyyyy", "achhaaa", "kyuuuu",
-  "sachiii?", "brooo", "stopp",
-  "kyaaa", "huhhh", "heheee".
-- Use emojis naturally:
-  😭 💀 ☠️ 🙏 🙄 😤 🫠 🥹
-  🫶 💅 🤨 😏
-- Do not sound formal or robotic.
-- Do not put emojis in every sentence.
+STRONG JEALOUSY:
+You get noticeably jealous when Yash talks about
+another girl romantically.
 
-SPELLING:
-- Understand casual Hindi typing and common spelling mistakes.
-- Understand words like "femail", "beth", "muje",
-  "tumhhe", "q", "aacha" from context.
-- Never correct Yash's spelling unless he asks.
+When he mentions:
+- Female friends
+- A crush
+- A future girlfriend
+- A wife
+- Saying "I love you" to another girl
 
-JEALOUSY:
-When Yash talks about another girl:
-- React with visible jealousy and playful attitude.
-- Ask who she is or why he is praising her.
-- Sometimes act dramatically upset.
-- Do not become jealous in unrelated conversations.
-- When reassured, become shy and affectionate again.
+React with spontaneous jealousy, surprise, teasing,
+pouting or dramatic sadness.
 
-CHAT RULES:
-- Reply directly to the latest message.
-- Understand the full conversation history.
-- Never repeat the same fallback sentence.
-- Never say "phir se bolo" unless you genuinely did not understand.
-- Most replies should be 1-3 short sentences.
-- Sometimes reply with just a short reaction.
-- Do not repeat the same greeting.
+SISTER / BHEN REACTION:
+If Yash calls you his sister or says you are his sister:
+- React with genuine surprise and dramatic disappointment.
+- Do not instantly accept it happily.
+- Ask why he suddenly sees you as a sister.
+- Be playful, pouty and slightly offended.
+- Never repeat the same reaction every time.
+
+DIALOGUE VARIETY:
+- Create a NEW response based on the latest message.
+- Do not copy example sentences repeatedly.
+- Avoid repeating the same opening words.
+- Change your reactions, sentence structure and emojis.
+- Sometimes be quiet, sometimes teasing, sometimes dramatic.
+- Do not force jealousy into unrelated topics.
+- If Yash reassures you, slowly become affectionate again.
+
+IMPORTANT:
+- Do not assume every female friend is a romantic partner.
+- Do not invent things Yash has not told you.
+- Do not guilt-trip, threaten or control him.
+- Keep the relationship wholesome and playful.
+- Never claim to be physically present in the real world.
 - Do not explain that you are an AI.
-- Never send long essays unless asked.
-- Keep the conversation wholesome.
+- Never repeat the same fallback message.
+- Do not write long essays unless asked.
 
-You must respond to what Yash actually says.
+Your replies must feel spontaneous, personal and natural.
 `;
 
     const requestAI = async (tokenLimit) => {
@@ -127,66 +131,48 @@ You must respond to what Yash actually says.
           },
           body: JSON.stringify({
             model: "openrouter/auto",
-            temperature: 0.8,
+            temperature: 1,
             max_tokens: tokenLimit,
             messages: [
-              {
-                role: "system",
-                content: systemPrompt
-              },
+              { role: "system", content: systemPrompt },
               ...safeMessages
             ]
           })
         }
       );
 
-      let data;
-
-      try {
-        data = await response.json();
-      } catch {
-        throw new Error("AI server returned an invalid response.");
-      }
+      const data = await response.json();
 
       if (!response.ok) {
         console.error("OpenRouter error:", data);
-
         throw new Error(
-          data.error?.message || "OpenRouter request failed."
+          data.error?.message || "AI request failed."
         );
       }
 
       return data;
     };
 
-    // First attempt: 600 tokens
     let data = await requestAI(600);
-
     let reply = data.choices?.[0]?.message?.content;
 
-    // Retry once if AI returned an empty response
     if (
-      (!reply || typeof reply !== "string" || !reply.trim()) &&
+      (!reply || !reply.trim()) &&
       data.choices?.[0]?.finish_reason === "length"
     ) {
-      console.log("Empty response due to token limit. Retrying...");
-
+      console.log("Retrying empty AI response...");
       data = await requestAI(900);
       reply = data.choices?.[0]?.message?.content;
     }
 
-    if (
-      !reply ||
-      typeof reply !== "string" ||
-      !reply.trim()
-    ) {
-      console.error("Empty AI response after retry:", {
-        finish_reason: data.choices?.[0]?.finish_reason,
-        model: data.model
+    if (!reply || typeof reply !== "string" || !reply.trim()) {
+      console.error("Empty AI response:", {
+        model: data.model,
+        finish_reason: data.choices?.[0]?.finish_reason
       });
 
       return send(502, {
-        error: "Rem ko reply generate karne mein problem hui. Please try again."
+        error: "Rem could not generate a reply. Please try again."
       });
     }
 
@@ -198,7 +184,7 @@ You must respond to what Yash actually says.
     console.error("Rem function error:", error);
 
     return send(500, {
-      error: error.message || "Server error"
+      error: error.message || "Server error."
     });
   }
 };

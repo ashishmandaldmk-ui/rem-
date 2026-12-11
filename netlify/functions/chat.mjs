@@ -1,1 +1,1 @@
-const apiKey = process.env.OPENROUTER_API_KEY;
+const apiKey = Netlify.env.get("OPENROUTER_API_KEY");

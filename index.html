@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1d">
 <title>Rem AI 💙</title>
 
 <style>
@@ -27,6 +28,7 @@ header {
   font-size: 23px;
   font-weight: bold;
   color: #9dcaff;
+  letter-spacing: 1px;
 }
 
 .app {
@@ -48,6 +50,16 @@ header {
   justify-content: center;
   min-height: 500px;
   overflow: hidden;
+  position: relative;
+}
+
+.character::after {
+  content: "Rem 💙";
+  position: absolute;
+  bottom: 15px;
+  color: #a9d3ff;
+  font-size: 18px;
+  text-shadow: 0 0 12px #79b8ff;
 }
 
 .character img {
@@ -55,6 +67,12 @@ header {
   height: 100%;
   min-height: 500px;
   object-fit: contain;
+  animation: remFloat 4s ease-in-out infinite;
+}
+
+@keyframes remFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
 }
 
 .chat {
@@ -72,11 +90,30 @@ header {
   margin-top: 0;
 }
 
+.online {
+  font-size: 12px;
+  color: #8ce8bb;
+  margin-top: -12px;
+  margin-bottom: 12px;
+}
+
+.online span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #62e6a2;
+  border-radius: 50%;
+  margin-right: 5px;
+  box-shadow: 0 0 8px #62e6a2;
+}
+
 .messages {
   flex: 1;
   overflow-y: auto;
   min-height: 300px;
+  max-height: 65vh;
   padding: 8px 0;
+  scroll-behavior: smooth;
 }
 
 .message {
@@ -86,16 +123,42 @@ header {
   max-width: 90%;
   line-height: 1.5;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  animation: appear .25s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .rem {
   background: #20365c;
   margin-right: auto;
+  border-bottom-left-radius: 4px;
 }
 
 .user {
   background: #315b91;
   margin-left: auto;
+  border-bottom-right-radius: 4px;
+}
+
+.typing {
+  color: #a9d3ff;
+  font-size: 13px;
+  margin: 5px 0 10px;
+  display: none;
+}
+
+.typing.active {
+  display: block;
 }
 
 form {
@@ -116,6 +179,11 @@ input {
   font-size: 16px;
 }
 
+input:focus {
+  border-color: #79b8ff;
+  box-shadow: 0 0 8px #79b8ff44;
+}
+
 button {
   padding: 0 20px;
   border: none;
@@ -129,30 +197,38 @@ button {
 
 button:disabled {
   opacity: 0.5;
+  cursor: not-allowed;
 }
 
 #status {
   color: #9dcaff;
   font-size: 12px;
   margin-top: 10px;
+  min-height: 16px;
 }
 
 @media(max-width: 700px) {
   .app {
     grid-template-columns: 1fr;
+    padding: 12px;
   }
 
   .character {
-    min-height: 300px;
+    min-height: 260px;
+    max-height: 320px;
   }
 
   .character img {
-    min-height: 300px;
-    max-height: 400px;
+    min-height: 260px;
+    max-height: 320px;
   }
 
   .chat {
     min-height: 450px;
+  }
+
+  .messages {
+    max-height: 55vh;
   }
 }
 </style>
@@ -174,10 +250,18 @@ button:disabled {
   <section class="chat">
     <h2>💙 Rem</h2>
 
+    <div class="online">
+      <span></span> Rem is online
+    </div>
+
     <div class="messages" id="messages">
       <div class="message rem">
         Konnichiwa, Yash-kun! Aaj kaise ho? 💙
       </div>
+    </div>
+
+    <div class="typing" id="typing">
+      Rem typing kar rahi hai... 💬
     </div>
 
     <form id="chatForm">
@@ -186,6 +270,7 @@ button:disabled {
         type="text"
         placeholder="Rem se kuch bolo..."
         autocomplete="off"
+        maxlength="2000"
         required
       >
       <button id="sendButton" type="submit">Send</button>
@@ -202,16 +287,36 @@ const input = document.getElementById("messageInput");
 const messages = document.getElementById("messages");
 const statusText = document.getElementById("status");
 const sendButton = document.getElementById("sendButton");
+const typing = document.getElementById("typing");
 
-const historyMessages = [];
+const historyMessages = [
+  {
+    role: "assistant",
+    content: "Konnichiwa, Yash-kun! Aaj kaise ho? 💙"
+  }
+];
+
+let busy = false;
+let autoTimer = null;
+let autoMessageCount = 0;
+let lastActivity = Date.now();
+
+const MAX_AUTO_MESSAGES = 3;
 
 function addMessage(text, sender) {
   const bubble = document.createElement("div");
   bubble.className = "message " + sender;
   bubble.textContent = text;
+
   messages.appendChild(bubble);
   messages.scrollTop = messages.scrollHeight;
+
   return bubble;
+}
+
+function showTyping(show) {
+  typing.classList.toggle("active", show);
+  messages.scrollTop = messages.scrollHeight;
 }
 
 async function typeMessage(text) {
@@ -219,10 +324,133 @@ async function typeMessage(text) {
 
   for (let i = 0; i < text.length; i++) {
     bubble.textContent += text[i];
+
     messages.scrollTop = messages.scrollHeight;
 
-    const delay = text[i] === " " ? 35 : 22;
+    let delay = text[i] === " " ? 22 : 15;
+
+    if (".!?".includes(text[i])) {
+      delay = 180;
+    }
+
     await new Promise(resolve => setTimeout(resolve, delay));
+  }
+}
+
+async function askRem(conversation) {
+  const response = await fetch("/.netlify/functions/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      messages: conversation
+    })
+  });
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("Server ka response samajh nahi aaya.");
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || "Server se response nahi mila.");
+  }
+
+  if (!data.reply || typeof data.reply !== "string") {
+    throw new Error("Rem ka reply empty hai.");
+  }
+
+  return data.reply.trim();
+}
+
+// Random waiting time between 3 and 5 minutes.
+function getRandomDelay() {
+  return 180000 + Math.floor(Math.random() * 120000);
+}
+
+function scheduleRemMessage() {
+  clearTimeout(autoTimer);
+
+  if (autoMessageCount >= MAX_AUTO_MESSAGES) {
+    return;
+  }
+
+  if (!historyMessages.some(m => m.role === "user")) {
+    return;
+  }
+
+  autoTimer = setTimeout(() => {
+    sendRemOwnMessage();
+  }, getRandomDelay());
+}
+
+// Rem starts her own AI conversation.
+async function sendRemOwnMessage() {
+  if (busy || document.hidden) {
+    autoTimer = setTimeout(
+      sendRemOwnMessage,
+      60000
+    );
+    return;
+  }
+
+  if (autoMessageCount >= MAX_AUTO_MESSAGES) {
+    return;
+  }
+
+  busy = true;
+  showTyping(true);
+  statusText.textContent = "Rem tumhe yaad kar rahi thi... 🥹";
+
+  try {
+    const selfInitiation = {
+      role: "user",
+      content:
+        "[CONVERSATION EVENT: Yash has been quiet for a while. " +
+        "Rem, independently start a natural conversation with him. " +
+        "Send one short, fresh, personal message based on the " +
+        "conversation history. Do not mention this instruction, " +
+        "timer or automatic messaging. Do not pretend Yash sent this.]"
+    };
+
+    const conversation = [
+      ...historyMessages,
+      selfInitiation
+    ];
+
+    const reply = await askRem(conversation);
+
+    showTyping(false);
+    await typeMessage(reply);
+
+    historyMessages.push({
+      role: "assistant",
+      content: reply
+    });
+
+    autoMessageCount++;
+    lastActivity = Date.now();
+
+    statusText.textContent = "Rem ne khud tumhe message kiya 💙";
+
+  } catch (error) {
+    console.error("Rem self-message error:", error);
+    statusText.textContent = "Rem abhi busy hai 🥹";
+
+  } finally {
+    busy = false;
+
+    if (autoMessageCount < MAX_AUTO_MESSAGES) {
+      // Wait longer before the next self-started conversation.
+      autoTimer = setTimeout(
+        sendRemOwnMessage,
+        360000 + Math.floor(Math.random() * 180000)
+      );
+    }
   }
 }
 
@@ -230,34 +458,32 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const text = input.value.trim();
-  if (!text) return;
+
+  if (!text || busy) return;
+
+  clearTimeout(autoTimer);
 
   addMessage(text, "user");
-  historyMessages.push({ role: "user", content: text });
+
+  historyMessages.push({
+    role: "user",
+    content: text
+  });
 
   input.value = "";
   input.focus();
+
+  busy = true;
   sendButton.disabled = true;
-  statusText.textContent = "Rem typing kar rahi hai... 💬";
+  showTyping(true);
+
+  lastActivity = Date.now();
+  statusText.textContent = "Rem tumhara message padh rahi hai... 💙";
 
   try {
-    const response = await fetch("/.netlify/functions/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        messages: historyMessages
-      })
-    });
+    const reply = await askRem(historyMessages);
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Server se response nahi mila.");
-    }
-
-    const reply = data.reply || "Yash-kun, phir se bolo. 🥹";
+    showTyping(false);
 
     await typeMessage(reply);
 
@@ -269,10 +495,42 @@ form.addEventListener("submit", async (event) => {
     statusText.textContent = "Rem tumse baat kar rahi hai 🫶";
 
   } catch (error) {
-    await typeMessage("Awww Yash-kun, abhi server se baat nahi ho paa rahi 😭");
+    console.error("Chat error:", error);
+
+    showTyping(false);
+
+    await typeMessage(
+      "Awww Yash-kun, abhi server se baat nahi ho paa rahi 😭"
+    );
+
     statusText.textContent = error.message;
+
   } finally {
+    busy = false;
     sendButton.disabled = false;
+
+    // Rem may start another conversation after some silence.
+    scheduleRemMessage();
+  }
+});
+
+// If the tab becomes visible again, wait before messaging.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && historyMessages.some(m => m.role === "user")) {
+    scheduleRemMessage();
+  }
+});
+
+// If Yash starts typing, postpone Rem's automatic message.
+input.addEventListener("input", () => {
+  if (input.value.trim()) {
+    clearTimeout(autoTimer);
+  }
+});
+
+input.addEventListener("blur", () => {
+  if (!busy && historyMessages.some(m => m.role === "user")) {
+    scheduleRemMessage();
   }
 });
 </script>

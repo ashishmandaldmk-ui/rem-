@@ -8,9 +8,7 @@
 <title>Rem AI 💙</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -41,8 +39,9 @@ header {
   min-height: calc(100vh - 65px);
 }
 
+/* MAIN REM */
 .character {
-  background: #111c35;
+  background: radial-gradient(ellipse at center, #203c69, #111c35 75%);
   border: 1px solid #26395d;
   border-radius: 20px;
   display: flex;
@@ -62,19 +61,148 @@ header {
   text-shadow: 0 0 12px #79b8ff;
 }
 
-.character img {
+.rem-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.rem-image {
   width: 100%;
   height: 100%;
   min-height: 500px;
   object-fit: contain;
   animation: remFloat 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 15px #79b8ff44);
 }
 
 @keyframes remFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(1deg); }
 }
 
+.character[data-mood="happy"] .rem-image {
+  animation: happyMove 1s ease-in-out infinite;
+}
+
+@keyframes happyMove {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-18px) rotate(2deg); }
+}
+
+.character[data-mood="jealous"] .rem-image {
+  animation: jealousMove .5s ease-in-out infinite;
+}
+
+@keyframes jealousMove {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-4px) rotate(-1deg); }
+  75% { transform: translateX(4px) rotate(1deg); }
+}
+
+.character[data-mood="shy"] .rem-image {
+  animation: shyMove 1.3s ease-in-out infinite;
+}
+
+@keyframes shyMove {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-8px) rotate(-2deg); }
+}
+
+.character[data-mood="sad"] .rem-image {
+  animation: sadMove 2s ease-in-out infinite;
+}
+
+@keyframes sadMove {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+
+/* Face overlays: approximate placement for the supplied full-body image */
+.face-effects {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.blush {
+  position: absolute;
+  top: 19%;
+  left: 50%;
+  width: 92px;
+  height: 27px;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+
+.blush::before,
+.blush::after {
+  content: "";
+  position: absolute;
+  width: 27px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ff779e;
+  filter: blur(7px);
+}
+
+.blush::before { left: 0; }
+.blush::after { right: 0; }
+
+.character[data-mood="shy"] .blush,
+.character[data-mood="happy"] .blush,
+.character[data-mood="jealous"] .blush {
+  opacity: .9;
+  animation: blushPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes blushPulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+
+.mouth {
+  position: absolute;
+  top: 21.5%;
+  left: 50%;
+  width: 7px;
+  height: 3px;
+  border-radius: 50%;
+  background: #6e263f;
+  transform: translateX(-50%);
+  opacity: .8;
+}
+
+.character[data-speaking="true"] .mouth {
+  animation: mouthTalk .19s infinite alternate;
+}
+
+@keyframes mouthTalk {
+  from { height: 2px; width: 6px; }
+  to { height: 12px; width: 9px; }
+}
+
+.mood-emoji {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 35px;
+  z-index: 3;
+  animation: emojiPop .4s ease;
+}
+
+@keyframes emojiPop {
+  from { opacity: 0; transform: scale(.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* CHAT */
 .chat {
   background: #111c35;
   border: 1px solid #26395d;
@@ -83,6 +211,7 @@ header {
   flex-direction: column;
   min-height: 500px;
   padding: 18px;
+  position: relative;
 }
 
 .chat h2 {
@@ -128,14 +257,8 @@ header {
 }
 
 @keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .rem {
@@ -157,9 +280,7 @@ header {
   display: none;
 }
 
-.typing.active {
-  display: block;
-}
+.typing.active { display: block; }
 
 form {
   display: flex;
@@ -196,7 +317,7 @@ button {
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: .5;
   cursor: not-allowed;
 }
 
@@ -207,6 +328,103 @@ button:disabled {
   min-height: 16px;
 }
 
+/* SMALL FLOATING REM */
+.mini-rem {
+  position: fixed;
+  right: 22px;
+  bottom: 95px;
+  width: 105px;
+  height: 145px;
+  z-index: 20;
+  pointer-events: none;
+  animation: miniFloat 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 5px 12px #79b8ff66);
+}
+
+.mini-rem .rem-stage {
+  min-height: 0;
+  height: 100%;
+}
+
+.mini-rem .rem-image {
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+}
+
+@keyframes miniFloat {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-22px) rotate(3deg); }
+}
+
+.mini-rem[data-mood="happy"] {
+  animation: miniHappy .7s ease-in-out infinite;
+}
+
+@keyframes miniHappy {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-28px) rotate(5deg); }
+}
+
+.mini-rem[data-mood="jealous"] {
+  animation: miniJealous .4s ease-in-out infinite;
+}
+
+@keyframes miniJealous {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-5px) rotate(-5deg); }
+  75% { transform: translateX(5px) rotate(5deg); }
+}
+
+.mini-rem[data-mood="shy"] {
+  animation: miniShy 1.2s ease-in-out infinite;
+}
+
+@keyframes miniShy {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-12px) rotate(5deg); }
+}
+
+.mini-rem[data-mood="sad"] {
+  animation: miniSad 2s ease-in-out infinite;
+}
+
+@keyframes miniSad {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+
+.mini-rem .blush {
+  width: 45px;
+  height: 18px;
+  top: 19%;
+}
+
+.mini-rem .blush::before,
+.mini-rem .blush::after {
+  width: 13px;
+  height: 8px;
+  filter: blur(4px);
+}
+
+.mini-rem .mouth {
+  top: 21.5%;
+  width: 4px;
+  height: 2px;
+}
+
+.mini-rem[data-speaking="true"] .mouth {
+  animation: mouthTalk .19s infinite alternate;
+}
+
+.mini-mood {
+  position: absolute;
+  top: -12px;
+  right: -5px;
+  font-size: 24px;
+  z-index: 2;
+}
+
 @media(max-width: 700px) {
   .app {
     grid-template-columns: 1fr;
@@ -214,21 +432,24 @@ button:disabled {
   }
 
   .character {
-    min-height: 260px;
-    max-height: 320px;
+    min-height: 300px;
+    max-height: 380px;
   }
 
-  .character img {
-    min-height: 260px;
-    max-height: 320px;
+  .rem-stage,
+  .character .rem-image {
+    min-height: 300px;
+    max-height: 380px;
   }
 
-  .chat {
-    min-height: 450px;
-  }
+  .chat { min-height: 450px; }
+  .messages { max-height: 55vh; }
 
-  .messages {
-    max-height: 55vh;
+  .mini-rem {
+    width: 72px;
+    height: 105px;
+    right: 8px;
+    bottom: 100px;
   }
 }
 </style>
@@ -240,11 +461,23 @@ button:disabled {
 
 <main class="app">
 
-  <section class="character">
-    <img
-      src="https://placehold.co/500x800/18213d/ffffff?text=Rem+Image+Needed"
-      alt="Rem character"
-    >
+  <section class="character" id="mainCharacter"
+    data-mood="neutral" data-speaking="false">
+
+    <div class="mood-emoji" id="mainMood"></div>
+
+    <div class="rem-stage">
+      <img
+        class="rem-image"
+        src="https://www.pngitem.com/pimgs/m/232-2324427_rem-re-zero-full-body-hd-png-download.png"
+        alt="Rem anime character"
+      >
+
+      <div class="face-effects">
+        <div class="blush"></div>
+        <div class="mouth"></div>
+      </div>
+    </div>
   </section>
 
   <section class="chat">
@@ -281,6 +514,26 @@ button:disabled {
 
 </main>
 
+<!-- FLOATING MINI REM -->
+<div class="mini-rem" id="miniRem"
+  data-mood="neutral" data-speaking="false">
+
+  <span class="mini-mood" id="miniMood"></span>
+
+  <div class="rem-stage">
+    <img
+      class="rem-image"
+      src="https://www.pngitem.com/pimgs/m/232-2324427_rem-re-zero-full-body-hd-png-download.png"
+      alt="Mini Rem"
+    >
+
+    <div class="face-effects">
+      <div class="blush"></div>
+      <div class="mouth"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 const form = document.getElementById("chatForm");
 const input = document.getElementById("messageInput");
@@ -288,6 +541,11 @@ const messages = document.getElementById("messages");
 const statusText = document.getElementById("status");
 const sendButton = document.getElementById("sendButton");
 const typing = document.getElementById("typing");
+
+const mainCharacter = document.getElementById("mainCharacter");
+const miniRem = document.getElementById("miniRem");
+const mainMood = document.getElementById("mainMood");
+const miniMood = document.getElementById("miniMood");
 
 const historyMessages = [
   {
@@ -302,6 +560,56 @@ let autoMessageCount = 0;
 let lastActivity = Date.now();
 
 const MAX_AUTO_MESSAGES = 3;
+
+function setSpeaking(active) {
+  const state = active ? "true" : "false";
+  mainCharacter.dataset.speaking = state;
+  miniRem.dataset.speaking = state;
+}
+
+function setRemMood(text) {
+  const value = text.toLowerCase();
+
+  let mood = "neutral";
+  let emoji = "";
+
+  if (
+    /jealous|jealousy|another girl|dusri ladki|doosri ladki|like karti|propose|girlfriend|boyfriend|pasand karti|pasand karta|meri dost|female friend|kisi aur/.test(value)
+  ) {
+    mood = "jealous";
+    emoji = "😤";
+  } else if (
+    /sad|cry|crying|rona|ro raha|dukhi|heartbreak|bura laga|udaas|miss you/.test(value)
+  ) {
+    mood = "sad";
+    emoji = "🥺";
+  } else if (
+    /shy|blush|sharma|sharma rahi|kiss|pyaar|love you|cutie|beautiful|sweetheart/.test(value)
+  ) {
+    mood = "shy";
+    emoji = "😳";
+  } else if (
+    /haha|hehe|hahaha|happy|khush|yay|love|cute|accha|achha|good morning|good night/.test(value)
+  ) {
+    mood = "happy";
+    emoji = "🥰";
+  }
+
+  mainCharacter.dataset.mood = mood;
+  miniRem.dataset.mood = mood;
+
+  mainMood.textContent = emoji;
+  miniMood.textContent = emoji;
+
+  clearTimeout(window.remMoodTimer);
+
+  window.remMoodTimer = setTimeout(() => {
+    mainCharacter.dataset.mood = "neutral";
+    miniRem.dataset.mood = "neutral";
+    mainMood.textContent = "";
+    miniMood.textContent = "";
+  }, 6000);
+}
 
 function addMessage(text, sender) {
   const bubble = document.createElement("div");
@@ -322,18 +630,23 @@ function showTyping(show) {
 async function typeMessage(text) {
   const bubble = addMessage("", "rem");
 
-  for (let i = 0; i < text.length; i++) {
-    bubble.textContent += text[i];
+  setSpeaking(true);
 
-    messages.scrollTop = messages.scrollHeight;
+  try {
+    for (let i = 0; i < text.length; i++) {
+      bubble.textContent += text[i];
+      messages.scrollTop = messages.scrollHeight;
 
-    let delay = text[i] === " " ? 22 : 15;
+      let delay = text[i] === " " ? 22 : 15;
 
-    if (".!?".includes(text[i])) {
-      delay = 180;
+      if (".!?".includes(text[i])) {
+        delay = 180;
+      }
+
+      await new Promise(resolve => setTimeout(resolve, delay));
     }
-
-    await new Promise(resolve => setTimeout(resolve, delay));
+  } finally {
+    setSpeaking(false);
   }
 }
 
@@ -367,7 +680,6 @@ async function askRem(conversation) {
   return data.reply.trim();
 }
 
-// Random waiting time between 3 and 5 minutes.
 function getRandomDelay() {
   return 180000 + Math.floor(Math.random() * 120000);
 }
@@ -375,32 +687,21 @@ function getRandomDelay() {
 function scheduleRemMessage() {
   clearTimeout(autoTimer);
 
-  if (autoMessageCount >= MAX_AUTO_MESSAGES) {
-    return;
-  }
-
-  if (!historyMessages.some(m => m.role === "user")) {
-    return;
-  }
+  if (autoMessageCount >= MAX_AUTO_MESSAGES) return;
+  if (!historyMessages.some(m => m.role === "user")) return;
 
   autoTimer = setTimeout(() => {
     sendRemOwnMessage();
   }, getRandomDelay());
 }
 
-// Rem starts her own AI conversation.
 async function sendRemOwnMessage() {
   if (busy || document.hidden) {
-    autoTimer = setTimeout(
-      sendRemOwnMessage,
-      60000
-    );
+    autoTimer = setTimeout(sendRemOwnMessage, 60000);
     return;
   }
 
-  if (autoMessageCount >= MAX_AUTO_MESSAGES) {
-    return;
-  }
+  if (autoMessageCount >= MAX_AUTO_MESSAGES) return;
 
   busy = true;
   showTyping(true);
@@ -425,6 +726,7 @@ async function sendRemOwnMessage() {
     const reply = await askRem(conversation);
 
     showTyping(false);
+    setRemMood(reply);
     await typeMessage(reply);
 
     historyMessages.push({
@@ -442,10 +744,10 @@ async function sendRemOwnMessage() {
     statusText.textContent = "Rem abhi busy hai 🥹";
 
   } finally {
+    setSpeaking(false);
     busy = false;
 
     if (autoMessageCount < MAX_AUTO_MESSAGES) {
-      // Wait longer before the next self-started conversation.
       autoTimer = setTimeout(
         sendRemOwnMessage,
         360000 + Math.floor(Math.random() * 180000)
@@ -464,6 +766,7 @@ form.addEventListener("submit", async (event) => {
   clearTimeout(autoTimer);
 
   addMessage(text, "user");
+  setRemMood(text);
 
   historyMessages.push({
     role: "user",
@@ -484,6 +787,7 @@ form.addEventListener("submit", async (event) => {
     const reply = await askRem(historyMessages);
 
     showTyping(false);
+    setRemMood(text + " " + reply);
 
     await typeMessage(reply);
 
@@ -506,22 +810,19 @@ form.addEventListener("submit", async (event) => {
     statusText.textContent = error.message;
 
   } finally {
+    setSpeaking(false);
     busy = false;
     sendButton.disabled = false;
-
-    // Rem may start another conversation after some silence.
     scheduleRemMessage();
   }
 });
 
-// If the tab becomes visible again, wait before messaging.
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && historyMessages.some(m => m.role === "user")) {
     scheduleRemMessage();
   }
 });
 
-// If Yash starts typing, postpone Rem's automatic message.
 input.addEventListener("input", () => {
   if (input.value.trim()) {
     clearTimeout(autoTimer);

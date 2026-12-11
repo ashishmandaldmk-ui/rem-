@@ -1,137 +1,267 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rem AI 💙</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;
- background:linear-gradient(135deg,#10182c,#202e4b);
- color:white;font-family:Arial,sans-serif;
- display:flex;justify-content:center;align-items:center;
- padding:15px
+* {
+  box-sizing: border-box;
 }
-.app{
- width:100%;max-width:900px;height:90vh;min-height:550px;
- display:grid;grid-template-columns:1fr 1fr;
- background:#17233beF;border:1px solid #52678b;
- border-radius:22px;overflow:hidden;
- box-shadow:0 15px 50px #0008
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #080e1d;
+  color: white;
 }
-.character{
- display:flex;flex-direction:column;
- align-items:center;justify-content:center;
- padding:20px;text-align:center;
- background:linear-gradient(#263b5d,#14213a)
+
+header {
+  padding: 18px;
+  text-align: center;
+  background: #111c35;
+  border-bottom: 1px solid #26395d;
+  font-size: 23px;
+  font-weight: bold;
+  color: #9dcaff;
 }
-.character img{
- width:100%;height:65%;object-fit:contain;
+
+.app {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+  min-height: calc(100vh - 65px);
 }
-.character h2{margin:10px 0 5px;color:#a9d9ff}
-.character p{color:#c6d7ef}
-.chat{display:flex;flex-direction:column;padding:18px;min-height:0}
-h1{font-size:23px;color:#a9d9ff;margin:5px 0 15px}
-#messages{
- flex:1;overflow-y:auto;display:flex;
- flex-direction:column;gap:12px;padding:5px
+
+.character {
+  background: #111c35;
+  border: 1px solid #26395d;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 500px;
+  overflow: hidden;
 }
-.msg{
- padding:11px 14px;border-radius:15px;
- max-width:90%;line-height:1.5;overflow-wrap:anywhere
+
+.character img {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  object-fit: contain;
 }
-.rem{background:#304565;align-self:flex-start}
-.user{background:#416e9e;align-self:flex-end}
-form{display:flex;gap:8px;margin-top:12px}
-input{
- min-width:0;flex:1;padding:14px;border-radius:12px;
- border:1px solid #52678b;background:#101b30;color:white;
- outline:none
+
+.chat {
+  background: #111c35;
+  border: 1px solid #26395d;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+  padding: 18px;
 }
-button{
- border:0;border-radius:12px;padding:0 18px;
- background:#75b8ed;color:#102039;font-weight:bold;
- cursor:pointer
+
+.chat h2 {
+  color: #9dcaff;
+  margin-top: 0;
 }
-button:disabled{opacity:.5}
-#status{font-size:12px;color:#a9c5e5;margin:8px 0}
-@media(max-width:650px){
- .app{height:94vh;grid-template-columns:1fr;grid-template-rows:38% 62%}
- .character{padding:8px}
- .character img{height:65%;width:auto;max-width:90%}
- .character h2{font-size:17px;margin:2px}
- .character p{font-size:12px;margin:2px}
- .chat{padding:12px}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 300px;
+  padding: 8px 0;
+}
+
+.message {
+  padding: 12px 15px;
+  border-radius: 14px;
+  margin: 10px 0;
+  max-width: 90%;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.rem {
+  background: #20365c;
+  margin-right: auto;
+}
+
+.user {
+  background: #315b91;
+  margin-left: auto;
+}
+
+form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #38547e;
+  border-radius: 12px;
+  outline: none;
+  background: #080e1d;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  padding: 0 20px;
+  border: none;
+  border-radius: 12px;
+  background: #79b8ff;
+  color: #071326;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+#status {
+  color: #9dcaff;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+@media(max-width: 700px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .character {
+    min-height: 300px;
+  }
+
+  .character img {
+    min-height: 300px;
+    max-height: 400px;
+  }
+
+  .chat {
+    min-height: 450px;
+  }
 }
 </style>
 </head>
-<body>
-<div class="app">
- <section class="character">
-  <img src="https://placehold.co/500x800/18213d/ffffff?text=Rem+Image+Needed" alt="Rem character">
-  <h2>Rem 💙</h2>
-  <p>Yash-kun, Rem yahin hai!</p>
- </section>
- <section class="chat">
-  <h1>Rem AI 💙</h1>
-  <div id="messages">
-   <div class="msg rem">Konnichiwa, Yash-kun! Aaj kaise ho? 💙</div>
-  </div>
-  <div id="status">Rem tumhari baat sun rahi hai...</div>
-  <form id="chatForm">
-   <input id="messageInput" placeholder="Rem se baat karo..." autocomplete="off" required>
-   <button id="sendBtn" type="submit">Send</button>
-  </form>
- </section>
-</div>
-<script>
-const form=document.getElementById("chatForm");
-const input=document.getElementById("messageInput");
-const messagesBox=document.getElementById("messages");
-const statusText=document.getElementById("status");
-const sendBtn=document.getElementById("sendBtn");
-const historyMessages=[];
 
-function addMessage(text,type){
- const div=document.createElement("div");
- div.className="msg "+type;
- div.textContent=text;
- messagesBox.appendChild(div);
- messagesBox.scrollTop=messagesBox.scrollHeight;
+<body>
+
+<header>💙 Rem AI Girlfriend</header>
+
+<main class="app">
+
+  <section class="character">
+    <img
+      src="https://placehold.co/500x800/18213d/ffffff?text=Rem+Image+Needed"
+      alt="Rem character"
+    >
+  </section>
+
+  <section class="chat">
+    <h2>💙 Rem</h2>
+
+    <div class="messages" id="messages">
+      <div class="message rem">
+        Konnichiwa, Yash-kun! Aaj kaise ho? 💙
+      </div>
+    </div>
+
+    <form id="chatForm">
+      <input
+        id="messageInput"
+        type="text"
+        placeholder="Rem se kuch bolo..."
+        autocomplete="off"
+        required
+      >
+      <button id="sendButton" type="submit">Send</button>
+    </form>
+
+    <div id="status">Rem tumhari baat sun rahi hai 💙</div>
+  </section>
+
+</main>
+
+<script>
+const form = document.getElementById("chatForm");
+const input = document.getElementById("messageInput");
+const messages = document.getElementById("messages");
+const statusText = document.getElementById("status");
+const sendButton = document.getElementById("sendButton");
+
+const historyMessages = [];
+
+function addMessage(text, sender) {
+  const bubble = document.createElement("div");
+  bubble.className = "message " + sender;
+  bubble.textContent = text;
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;
 }
 
-form.addEventListener("submit",async(e)=>{
- e.preventDefault();
- const text=input.value.trim();
- if(!text)return;
- addMessage(text,"user");
- historyMessages.push({role:"user",content:text});
- input.value="";
- sendBtn.disabled=true;
- statusText.textContent="Rem soch rahi hai... 💙";
- try{
-  const response=await fetch("/.netlify/functions/chat",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:historyMessages})
-  });
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"AI request failed");
-  const reply=data.reply||"Yash-kun, phir se bolo. 💙";
-  addMessage(reply,"rem");
-  historyMessages.push({role:"assistant",content:reply});
-  statusText.textContent="Rem tumhari baat sun rahi hai... 💙";
- }catch(error){
-  addMessage("Awww, Yash-kun! Abhi server se baat nahi ho paa rahi. Thodi der baad try karo. 💙","rem");
-  statusText.textContent="Connection error";
-  console.error(error);
- }finally{
-  sendBtn.disabled=false;
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  historyMessages.push({ role: "user", content: text });
+
+  input.value = "";
   input.focus();
- }
+  sendButton.disabled = true;
+  statusText.textContent = "Rem soch rahi hai... 💭";
+
+  try {
+    const response = await fetch("/.netlify/functions/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: historyMessages
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Server se response nahi mila.");
+    }
+
+    const reply = data.reply || "Yash-kun, phir se bolo. 💙";
+
+    addMessage(reply, "rem");
+    historyMessages.push({
+      role: "assistant",
+      content: reply
+    });
+
+    statusText.textContent = "Rem tumse baat kar rahi hai 💙";
+
+  } catch (error) {
+    addMessage("Awww Yash-kun, abhi server se baat nahi ho paa rahi. 😢", "rem");
+    statusText.textContent = error.message;
+  } finally {
+    sendButton.disabled = false;
+  }
 });
 </script>
+
 </body>
 </html>
